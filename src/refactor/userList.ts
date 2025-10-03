@@ -2,27 +2,45 @@
 // Objectif: demander à un agent IA un refactoring, puis faire votre propre refactor,
 // et comparer (types, noms, séparation des responsabilités, immutabilité, perfs).
 
-export default function Comp(props:any){
-    let d = props.d
-    let ages = []
-    for (let i=0;i<d.length;i++){
-        ages.push(d[i].a)
-    }
-    let avg = 0
-    for (let j=0;j<ages.length;j++){
-        avg+=ages[j]
-    }
-    avg = d.length>0 ? avg/d.length : 0
-    return {
+interface User {
+    name: string;
+    age: number;
+}
+
+interface UserListProps {
+    users: ReadonlyArray<User>;
+}
+
+interface UserListResult {
+    title: string;
+    count: number;
+    averageAge: number;
+    lines: string[];
+}
+
+function formatUserLine(user: User, index: number): string {
+    return `${index + 1}. ${user.name} - ${user.age} years old`;
+}
+
+function computeUserListSummary(users: ReadonlyArray<User>): UserListResult {
+    let totalAge = 0;
+    const lines = users.map((user, idx) => {
+        totalAge += user.age;
+        return formatUserLine(user, idx);
+    });
+    const averageAge = users.length > 0 ? totalAge / users.length : 0;
+    return Object.freeze({
         title: "USERS",
-        count: d.length,
-        averageAge: avg,
-        lines: d.map((x:any, i:number)=>{
-            return `${i+1}. ${x.n} - ${x.a} years old`
-        })
-    }
+        count: users.length,
+        averageAge,
+        lines
+    });
+}
+
+export function Comp(props: UserListProps): UserListResult {
+    return computeUserListSummary(props.users);
 }
 
 // Exemple d'entrée attendue:
-// Comp({ d: [{ n: "Alice", a: 22 }, { n: "Bob", a: 30 }] })
+// Comp({ users: [{ name: "Alice", age: 22 }, { name: "Bob", age: 30 }] })
 
